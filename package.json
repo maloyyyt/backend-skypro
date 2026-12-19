@@ -1,7 +1,8 @@
 {
   "name": "@skypro-web-developer/backend-02-template",
   "version": "1.0.0",
-  "description": "Шаблон для выполнения второго домашнего задания",
+  "type": "module",
+  "description": "Backend API",
   "private": true,
   "main": "src/index.js",
   "scripts": {
@@ -11,5 +12,11 @@
   "author": "",
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.6"
   }
 }

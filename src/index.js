@@ -1,57 +1,50 @@
 
-const http = require('http');
-const getUsers = require('./modules/users');
+import express from 'express';
+import cors from 'cors';
+import dotenv from 'dotenv';
 
-const server = http.createServer((request, response) => {
-    const url = new URL(request.url, 'http://localhost:3003');
-    const params = url.searchParams;
+import connectDB from './config/db.js';
+import usersRouter from './routes/users.js';
+import booksRouter from './routes/books.js';
+import logger from './middleware/logger.js';
+import errorHandler from './middleware/error-handler.js';
 
-    // Обработка параметра hello
-    if (params.has('hello')) {
-        const name = params.get('hello');
+dotenv.config();
 
-        if (!name || !name.trim()) {
-            response.writeHead(400);
-            response.end('Enter a name');
-            return;
-        }
+const app = express();
+const PORT = process.env.PORT || 3005;
 
-        response.writeHead(200);
-        response.end(`Hello, ${name}.`);
-        return;
-    }
+app.use(cors({
+  origin: /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
+}));
 
-    // Получение пользователей
-    if (params.has('users') && params.size === 1) {
-        getUsers((err, data) => {
-            if (err) {
-                response.writeHead(500);
-                response.end();
-                return;
-            }
+app.use(express.json());
+app.use(logger);
 
-            response.writeHead(200, {
-                'Content-Type': 'application/json',
-            });
+app.use('/users', usersRouter);
+app.use('/books', booksRouter);
 
-            response.end(data);
-        });
-
-        return;
-    }
-
-    // Если параметры отсутствуют
-    if (params.size === 0) {
-        response.writeHead(200);
-        response.end('Hello, World!');
-        return;
-    }
-
-    // Если переданы неизвестные параметры
-    response.writeHead(500);
-    response.end();
+// Обработка неизвестных маршрутов
+app.use((req, res) => {
+  res.status(404).json({
+    message: 'Маршрут не найден',
+  });
 });
 
-server.listen(3003, '127.0.0.1', () => {
-    console.log('Server started at http://127.0.0.1:3003');
-});
+// Обработка ошибок
+app.use(errorHandler);
+
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, '127.0.0.1', () => {
+      console.log(`Server started at http://127.0.0.1:${PORT}`);
+    });
+  } catch (error) {
+    console.error('Server startup error:', error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
